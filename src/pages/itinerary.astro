@@ -4,9 +4,27 @@ import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import TopicLinks from '@/components/TopicLinks.astro';
 import Icon from '@/components/Icon.astro';
-import { site, routes, routesHalfDay, groupRoutes } from '@/data/site';
+import { bus, site, routes, routesHalfDay, groupRoutes } from '@/data/site';
 
 const pageUrl = `${site.url}/itinerary`;
+const tripUrl = 'https://tw.trip.com/things-to-do/detail/102235242/?Allianceid=7974128&SID=300882170&trip_sub1=qingshuigeothermal&trip_sub3=D22561457';
+const parkInfo = 'https://travel.yilan.gov.tw/zh-tw/attraction/251/';
+
+const itineraryFaqs = [
+  { question: '第一次去，入園後先做什麼？', answer: '先到遊客服務中心看食材、竹簍租借與當日的煮食規則，再找煮食池。打算先泡腳的話，也可先確認足湯開放情況，回頭再決定要煮多少。' },
+  { question: '搭綠 17 可以順遊天送埤車站嗎？', answer: '綠 17 可從羅東轉運站搭到清水地熱，也有長埤湖站。要看天送埤老車站，需另查天送埤方向的客運或安排接駁，並確認最後一段步行。' },
+  { question: '搭公車可以走 09:00 開始的路線嗎？', answer: '時間表以自駕為例。搭車請以實際抵達時間往後排，先確認回程車和預約要求；若只接得上一班回程車，當天留在清水地熱最從容。' },
+  { question: '免費入園還要準備哪些費用？', answer: '停車、食材、竹簍及另外使用的收費泡湯設施可能產生費用。若會租竹簍，先看櫃檯當天的租借與押金規則。' },
+  { question: '可以自備雞蛋或玉米嗎？', answer: '出發前可先備少量適合水煮的食材；是否能下池、要用哪種容器，依園區現場規定。只想體驗一次，也可以到場再挑食材。' },
+  { question: '煮蛋的時間怎麼抓？', answer: '以池邊食材標示為準，同一批盡量選大小接近的雞蛋並另開計時。給孩子吃之前先剝一顆確認熟透。' },
+  { question: '免費足湯和收費泡湯怎麼選？', answer: '只想讓雙腳休息，可在入園後查看足湯是否開放，帶條小毛巾。想使用收費泡湯設施，請先確認當天營業及泳衣、泳帽規定，另外留時間。' },
+  { question: '帶幼兒怎麼安排煮食？', answer: '有兩位成人同行時，一位處理竹簍，另一位帶孩子在離池邊較遠的地方等。人多或地面濕滑時，可以把煮食減為一批。' },
+  { question: '推輪椅或想少走路，怎麼取捨？', answer: '先向園方確認當天停車下客點、洗手間和各設施的通行狀況。長埤湖可在靠近入口的湖岸折返，把時間留給園區內的休息。' },
+  { question: '下雨時要取消整條路線嗎？', answer: '先查園區開放、山區道路與氣象署警特報。小雨且園區仍開放，可縮短戶外停留；遇大雨、雷雨或道路管制，就把溪谷與湖岸留到下次，改在市區用餐。' },
+  { question: '只挑一個順遊點，長埤湖還是天送埤？', answer: '想走一小段湖岸就選長埤湖；想看林鐵老站房就導航至三星鄉福山街福山橫巷 27 號。若想搭園區小火車，另查營運日與活動時間。' },
+  { question: '包車停靠清水地熱多久，費用去哪查？', answer: 'Trip.com 方案列清水地熱約 1 小時，公園免費入場，餐食與需付費的景點門票自理。請到商品頁確認日期、車型、總價與接送地址。' },
+];
+
 const jsonLd = [
   {
     '@context': 'https://schema.org',
@@ -19,28 +37,11 @@ const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
-    mainEntity: [
-      {
-        '@type': 'Question',
-        name: '清水地熱一天怎麼排？',
-        acceptedAnswer: { '@type': 'Answer', text: '建議 09:00 入園煮食、泡腳約 2.5 小時，中午轉往三星市區吃三星蔥料理、下午到天送埤老車站散步，傍晚返回羅東接夜市；半日則只保留園區與三星午餐。' },
-      },
-      {
-        '@type': 'Question',
-        name: '半日夠嗎？',
-        acceptedAnswer: { '@type': 'Answer', text: '夠。若時間有限，09:00 入園煮食與足湯約 2 小時，11:00 轉往三星市區午餐採買，13:00 即可返程，仍能完整體驗地熱煮食。' },
-      },
-      {
-        '@type': 'Question',
-        name: '適合帶幼兒或長輩嗎？',
-        acceptedAnswer: { '@type': 'Answer', text: '整體適合親子與長輩，但高溫煮食區必須由成人操作。建議平日上午抵達、避開人潮，並留意濕滑地面、曝曬與泡腳時間。' },
-      },
-      {
-        '@type': 'Question',
-        name: '附近還有什麼可以順遊？',
-        acceptedAnswer: { '@type': 'Answer', text: '園區周邊可順遊長埤湖、三星市區（三星蔥）、天送埤車站與羅東夜市，串成宜蘭山線的一日行程。' },
-      },
-    ],
+    mainEntity: itineraryFaqs.map(({ question, answer }) => ({
+      '@type': 'Question',
+      name: question,
+      acceptedAnswer: { '@type': 'Answer', text: answer },
+    })),
   },
 ];
 ---
@@ -52,13 +53,55 @@ const jsonLd = [
 >
   <Header />
   <main id="main-content">
-    <section class="hero" aria-labelledby="page-title">
+    <section class="hero itinerary-hero" aria-labelledby="page-title">
       <img class="hero-image" src="/images/geothermal-basket.webp" alt="遊客在清水地熱公園以竹簍體驗地熱煮食" width="1600" height="1067" fetchpriority="high" />
       <div class="hero-shade"></div>
       <div class="shell hero-content">
         <p class="eyebrow light">PLAN YOUR DAY</p>
         <h1 id="page-title">一日遊路線</h1>
-        <p class="hero-lead">從一顆溫泉蛋，排成宜蘭山線。半天或一整天，都幫你算好。</p>
+        <p class="hero-lead">從一顆溫泉蛋，排成宜蘭山線。半天留給清水地熱與三星午餐，一整天再去長埤湖和天送埤車站。</p>
+        <aside class="charter-offer" aria-labelledby="charter-title">
+          <h2 id="charter-title">想有人接送？宜蘭 10 小時包車</h2>
+          <p>Trip.com 行程 09:00–19:00，中文服務、9 人座。停靠動物農場、蔥農場、清水地熱公園（免費入場，約 1 小時）與梅花湖。</p>
+          <p>接送限宜蘭市、羅東、礁溪、壯圍、頭城。餐食與需付費的門票自理。</p>
+          <div class="charter-action">
+            <a class="button button-primary charter-button" href={tripUrl} rel="sponsored noopener noreferrer" aria-describedby="charter-disclosure">
+              查看 Trip.com 包車方案 <Icon name="external" class="size-4" />
+            </a>
+            <p id="charter-disclosure">聯盟推廣連結。你可自行選擇是否預訂，本站可能從符合條件的訂單獲得佣金。</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section itinerary-overview" aria-labelledby="highlights-title">
+      <div class="shell">
+        <div class="section-heading compact-heading">
+          <h2 id="highlights-title">為什麼值得排進宜蘭一日遊？</h2>
+          <p>清水溪谷的蒸氣從煮食池升起。在這裡可以把雞蛋和玉米放進竹簍，親手用地熱煮一餐，再沿台 7 丙接上三星湖景與舊林鐵車站。</p>
+        </div>
+        <div class="group-grid">
+          <article class="group-card">
+            <h3>1. 清水地熱公園</h3>
+            <p>導航到大同鄉三星路八段 501 巷 150 號。從遊客服務中心確認竹簍與食材，再往煮食池走。想加足湯，進園時先看當天是否開放。</p>
+            <a href="/geothermal-cooking">地熱煮食攻略</a>
+          </article>
+          <article class="group-card">
+            <h3>2. 長埤湖</h3>
+            <p>入口在台 7 丙約 7.6 公里處。留 30–60 分鐘走湖岸或到觀景台；行程延後時，靠近入口看看湖景就能折返。</p>
+            <a href="/guides/changpi-lake">長埤湖風景區指南</a>
+          </article>
+          <article class="group-card">
+            <h3>3. 天送埤車站</h3>
+            <p>到三星鄉福山街福山橫巷 27 號看舊林鐵木造站房，留約 45 分鐘。想搭小火車或參加活動，先確認當天是否營運。</p>
+            <a href="/guides/tiansongpi-station">天送埤車站指南</a>
+          </article>
+        </div>
+        <div class="itinerary-notes">
+          <h3>在三星留一餐</h3>
+          <p>園區煮完一簍點心，中午再到三星吃蔥料理。想自己做蔥油餅，可以先向當地農場查體驗日期與報名方式，把它當成下午的主行程。</p>
+          <a href="/guides/sanxing-day-trip-food">三星美食與農村行程</a>
+        </div>
       </div>
     </section>
 
@@ -66,8 +109,8 @@ const jsonLd = [
       <div class="shell route-shell">
         <div class="route-intro">
           <p class="eyebrow light">ROUTE OPTIONS</p>
-          <h2 id="route-title">半日或<br />一整天</h2>
-          <p>兩條路線都減少折返，適合第一次到三星、大同一帶的親子或朋友同行。園區 09:00 開園，建議以開園時間規劃。</p>
+          <h2 id="route-title">自助路線<br />半日或一整天</h2>
+          <p>以下是自駕時間範例，以園區 09:00 開園規劃。各時間點為參考，沿台 7 丙移動與停車請多留緩衝。搭公車請以當日去回程時刻為準。</p>
         </div>
         <div class="route-plans">
           <div class="route-plan">
@@ -100,12 +143,40 @@ const jsonLd = [
       </div>
     </section>
 
+
+    <section class="section itinerary-planning" aria-labelledby="planning-title">
+      <div class="shell">
+        <div class="section-heading compact-heading">
+          <h2 id="planning-title">自助行前規劃</h2>
+        </div>
+        <div class="planning-grid">
+          <div class="itinerary-notes">
+            <h3>什麼時間到最順？</h3>
+            <p>自駕優先安排早上入園，假日留出排隊與租竹簍的時間。把湖岸散步留給天氣穩定時；遇雷雨或豪雨，先看 <a href="/#weather">中央氣象署預報入口</a> 與 <a href={parkInfo}>宜蘭縣景點資訊</a>，再決定是否進山。</p>
+          </div>
+          <div class="itinerary-notes">
+            <h3>從羅東怎麼去？</h3>
+            <p>自駕沿台 7 丙轉入園區聯絡道路，依現場指示停車。搭台鐵可在羅東站轉往羅東轉運站；出門前用 <a href={bus.officialUrl}>公路局綠 17 時刻表</a> 核對當日班次與回程。綠 17 經長埤湖；要加天送埤車站，另外安排交通。</p>
+            <a href="/transportation">交通與停車細節</a>
+          </div>
+          <div class="itinerary-notes">
+            <h3>入園要準備什麼？</h3>
+            <p>清水地熱公園免費入園。停車、竹簍、食材和收費泡湯分開計算。煮食由成人操作，帶小毛巾、防滑鞋與飲用水，先看 <a href="/opening-hours">開放時間與休園說明</a>，再依現場公告調整。</p>
+          </div>
+          <div class="itinerary-notes">
+            <h3>園區應該留多久？</h3>
+            <p>為買食材、煮食、休息抓 2 小時；想慢慢吃或泡腳可抓到 2.5 小時。抵達得晚就煮一批，把湖岸或老車站擇一；若搭綠 17，先以回程車決定離園時間。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="section group-section" aria-labelledby="group-title">
       <div class="shell">
         <div class="section-heading centered-heading">
           <p class="eyebrow">ROUTES BY TRAVELER</p>
           <h2 id="group-title">按出行組合<br />挑一條路線</h2>
-          <p>親子、攝影或希望省力，節奏與停留點都不一樣。依你的同行者選最合拍的一條。</p>
+          <p>喜歡親手煮食、看溪谷蒸氣，或想帶孩子接觸地熱，值得把園區排成主站。同行者怕熱、走不久或下午有車要趕，就把停留縮成一批竹簍和一段散步。</p>
         </div>
         <div class="group-grid">
           {groupRoutes.map((g) => (
@@ -136,22 +207,12 @@ const jsonLd = [
           <p>時間為規劃參考，實際請依當日開放與交通狀況調整。</p>
         </div>
         <div class="faq-list">
-          <details open>
-            <summary><span>01</span>清水地熱一天怎麼排？<span class="faq-plus" aria-hidden="true"></span></summary>
-            <div><p>建議 09:00 入園煮食、泡腳約 2.5 小時，中午轉往三星市區吃三星蔥料理、下午到天送埤老車站散步，傍晚返回羅東接夜市；半日則只保留園區與三星午餐。</p></div>
-          </details>
-          <details>
-            <summary><span>02</span>半日夠嗎？<span class="faq-plus" aria-hidden="true"></span></summary>
-            <div><p>夠。若時間有限，09:00 入園煮食與足湯約 2 小時，11:00 轉往三星市區午餐採買，13:00 即可返程，仍能完整體驗地熱煮食。</p></div>
-          </details>
-          <details>
-            <summary><span>03</span>適合帶幼兒或長輩嗎？<span class="faq-plus" aria-hidden="true"></span></summary>
-            <div><p>整體適合親子與長輩，但高溫煮食區必須由成人操作。建議平日上午抵達、避開人潮，並留意濕滑地面、曝曬與泡腳時間。</p></div>
-          </details>
-          <details>
-            <summary><span>04</span>附近還有什麼可以順遊？<span class="faq-plus" aria-hidden="true"></span></summary>
-            <div><p>園區周邊可順遊長埤湖、三星市區（三星蔥）、天送埤車站與羅東夜市，串成宜蘭山線的一日行程。</p></div>
-          </details>
+          {itineraryFaqs.map(({ question, answer }, index) => (
+            <details open={index === 0}>
+              <summary><span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>{question}<span class="faq-plus" aria-hidden="true"></span></summary>
+              <div><p>{answer}</p></div>
+            </details>
+          ))}
         </div>
       </div>
     </section>
@@ -160,3 +221,113 @@ const jsonLd = [
   </main>
   <Footer />
 </BaseLayout>
+
+<style>
+  .itinerary-hero .hero-content {
+    padding-bottom: 48px;
+  }
+
+  .itinerary-hero .hero-lead {
+    margin-bottom: 24px;
+  }
+
+  .charter-offer {
+    width: min(100%, 596px);
+    padding: clamp(18px, 3vw, 28px);
+    border: 1px solid rgba(255, 255, 255, .26);
+    border-radius: 20px;
+    background: var(--forest-950);
+  }
+
+  .charter-offer h2 {
+    margin: 0 0 8px;
+    font-size: clamp(1.45rem, 3vw, 2rem);
+    line-height: 1.3;
+  }
+
+  .charter-offer p {
+    margin: 0 0 8px;
+    color: #f5f4ed;
+    font-size: .95rem;
+  }
+
+  .charter-action {
+    margin-top: 16px;
+  }
+
+  .charter-button {
+    width: 280px;
+    min-height: 64px;
+    font-size: 18px;
+    text-align: center;
+  }
+
+  .charter-button:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 4px;
+  }
+
+  .charter-action p {
+    margin: 10px 0 0;
+    font-size: .875rem;
+  }
+
+  .itinerary-overview .section-heading {
+    max-width: 760px;
+  }
+
+  .itinerary-overview h3,
+  .itinerary-notes h3 {
+    margin: 0;
+  }
+
+  .itinerary-overview a,
+  .itinerary-notes a {
+    color: var(--forest-700);
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+
+  .itinerary-overview .itinerary-notes {
+    margin-top: 32px;
+  }
+
+  .itinerary-planning {
+    background: var(--white);
+  }
+
+  .planning-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .itinerary-notes {
+    padding: clamp(18px, 3vw, 28px);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+  }
+
+  .itinerary-notes p {
+    margin: 8px 0 0;
+  }
+
+  .itinerary-notes > a {
+    display: inline-block;
+    margin-top: 8px;
+  }
+
+  @media (max-width: 760px) {
+    .itinerary-hero .hero-content {
+      padding-top: 112px;
+    }
+
+    .charter-button {
+      width: 100%;
+    }
+
+    .planning-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

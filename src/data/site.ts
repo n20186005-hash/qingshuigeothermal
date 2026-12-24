@@ -1,3 +1,8 @@
+export const analyticsConsent = {
+  key: 'qingshui-analytics-consent',
+  changeEvent: 'qingshui-analytics-consent-change',
+};
+
 export const site = {
   domain: 'QingshuiGeothermal.com',
   url: 'https://qingshuigeothermal.com',
@@ -393,11 +398,11 @@ export const rental = {
 export const bus = {
   lead: '沒開車也能到，但班次有限且部分需預約，規劃時要把去回程都算好，尤其留意回程末班車。',
   points: [
-    '綠 17 由羅東轉運站一帶發車，往三星、清水地熱與梅花湖方向；確切停靠站與發車時刻以宜蘭縣公車公告為準。',
-    '部分班次採預約制（幸福巴士性質），假日與連假名額有限，建議提前在出發日前預約並再次確認。',
+    '綠 17 從羅東轉運站出發，經三星青蔥文化館、長埤湖，終點為清水地熱。出發前請查當日停靠站與去回程時刻。',
+    '部分班次可能需要預約，請查看官方時刻表的「預約班次」與行駛日期。',
     '回程末班車時間是規劃重點，錯過需另行安排交通工具；山區夜間行車也要預留緩衝。',
     '宜蘭縣政府與客運業者會不定期調整班次，最準確的時刻表請查詢官方公車資訊或客運官網。',
   ],
-  officialLabel: '宜蘭縣政府交通旅遊網',
-  officialUrl: 'https://www.e-land.gov.tw/',
+  officialLabel: '公路局綠 17 路線與時刻',
+  officialUrl: 'https://www.taiwanbus.tw/eBUSPage/Query/QueryResult.aspx?lan=C&rno=00170',
 };

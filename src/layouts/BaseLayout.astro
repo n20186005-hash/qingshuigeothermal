@@ -1,6 +1,6 @@
 ---
 import '@/styles/global.css';
-import { site } from '@/data/site';
+import { analyticsConsent, site } from '@/data/site';
 
 interface Props {
   title?: string;
@@ -58,19 +58,44 @@ const imageUrl = new URL(image, site.url).toString();
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 
     <!-- Load optional analytics only after an affirmative cookie choice. -->
-    <script is:inline define:vars={{ measurementId: site.ga4 }}>
-      try {
-        if (localStorage.getItem('qingshui-analytics-consent') === 'accepted') {
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){ window.dataLayer.push(arguments); }
-          gtag('js', new Date());
-          gtag('config', measurementId, { anonymize_ip: true });
-          const script = document.createElement('script');
-          script.async = true;
-          script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
-          document.head.appendChild(script);
+    <script is:inline define:vars={{ measurementId: site.ga4, analyticsConsent }}>
+      const disableKey = `ga-disable-${measurementId}`;
+      let initialized = false;
+      let saveFailed = false;
+
+      function hasConsent() {
+        try {
+          return !saveFailed && localStorage.getItem(analyticsConsent.key) === 'accepted';
+        } catch {
+          return false;
         }
-      } catch (_) { /* Storage may be unavailable; analytics remains disabled. */ }
+      }
+
+      function syncAnalytics() {
+        const accepted = hasConsent();
+        window[disableKey] = !accepted;
+        if (!accepted || initialized) return;
+
+        initialized = true;
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { window.dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', measurementId, { anonymize_ip: true });
+        const script = document.createElement('script');
+        script.async = true;
+        script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
+        document.head.appendChild(script);
+      }
+
+      window.addEventListener(analyticsConsent.changeEvent, (event) => {
+        saveFailed = !event.detail?.saved;
+        syncAnalytics();
+      });
+      window.addEventListener('storage', (event) => {
+        if (event.key === analyticsConsent.key || event.key === null) syncAnalytics();
+      });
+      window.addEventListener('pageshow', syncAnalytics);
+      syncAnalytics();
     </script>
   </head>
   <body>

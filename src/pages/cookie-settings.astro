@@ -12,18 +12,67 @@ import Footer from '@/components/Footer.astro';
     <section><h2>分析 Cookie（可選）</h2><p>同意後，本站才載入 Google Analytics 4，以了解彙整的頁面使用情形。拒絕後不會主動載入分析程式。</p></section>
     <section aria-label="分析偏好"><h2>目前選擇</h2><p id="cookie-status" aria-live="polite">正在讀取偏好…</p>
       <div class="cookie-actions"><button class="button button-dark" id="accept-analytics" type="button">同意分析 Cookie</button><button class="button button-outline" id="reject-analytics" type="button">拒絕分析 Cookie</button></div>
-      <p id="cookie-feedback" aria-live="polite"></p><p>變更選擇會立即保存；若曾同意，拒絕後也會要求分析工具停用，但先前已設定的第三方 Cookie 可另外在瀏覽器設定中清除。</p>
+      <p id="cookie-feedback" aria-live="polite"></p><p>選擇儲存後會同步到同一瀏覽器中已開啟的本站分頁。先前已設定的分析 Cookie 可在瀏覽器設定中清除。</p>
     </section>
     <a class="button button-dark" href="/privacy-policy">閱讀隱私政策</a>
   </div></main><Footer />
 </BaseLayout>
 <script>
-  const key = 'qingshui-analytics-consent';
+  import { analyticsConsent } from '@/data/site';
+
   const status = document.getElementById('cookie-status');
   const feedback = document.getElementById('cookie-feedback');
-  const update = () => { if (status) status.textContent = localStorage.getItem(key) === 'accepted' ? '目前已同意分析 Cookie' : localStorage.getItem(key) === 'rejected' ? '目前已拒絕分析 Cookie' : '尚未選擇（分析工具不會載入）'; };
-  update();
-  document.getElementById('accept-analytics')?.addEventListener('click', () => { localStorage.setItem(key, 'accepted'); update(); if (feedback) feedback.textContent = '已儲存選擇，重新整理頁面後啟用分析。'; });
-  document.getElementById('reject-analytics')?.addEventListener('click', () => { localStorage.setItem(key, 'rejected'); (window as Window & { ['ga-disable-G-HXM22WWPKP']?: boolean })['ga-disable-G-HXM22WWPKP'] = true; update(); if (feedback) feedback.textContent = '已儲存拒絕選擇。'; });
+  let saveFailed = false;
+
+  function updateStatus() {
+    if (!status) return;
+    if (saveFailed) {
+      status.textContent = '選擇未儲存，本分頁已停用分析。';
+      return;
+    }
+
+    try {
+      const preference = localStorage.getItem(analyticsConsent.key);
+      if (preference === 'accepted') {
+        status.textContent = '目前已同意分析 Cookie';
+      } else if (preference === 'rejected') {
+        status.textContent = '目前已拒絕分析 Cookie';
+      } else {
+        status.textContent = '尚未選擇（分析工具不會載入）';
+      }
+    } catch {
+      status.textContent = '無法讀取 Cookie 偏好，本分頁已停用分析。';
+    }
+  }
+
+  function savePreference(preference: 'accepted' | 'rejected') {
+    try {
+      localStorage.setItem(analyticsConsent.key, preference);
+      saveFailed = false;
+    } catch {
+      saveFailed = true;
+    }
+    window.dispatchEvent(new CustomEvent(analyticsConsent.changeEvent, { detail: { saved: !saveFailed } }));
+    updateStatus();
+
+    if (feedback) {
+      feedback.textContent = saveFailed
+        ? '瀏覽器無法儲存這次選擇。其他分頁及重新載入後仍可能沿用先前的設定。'
+        : '已儲存分析 Cookie 選擇。';
+    }
+  }
+
+  function refreshPreference() {
+    updateStatus();
+    if (feedback && !saveFailed) feedback.textContent = '';
+  }
+
+  document.getElementById('accept-analytics')?.addEventListener('click', () => savePreference('accepted'));
+  document.getElementById('reject-analytics')?.addEventListener('click', () => savePreference('rejected'));
+  window.addEventListener('storage', (event) => {
+    if (event.key === analyticsConsent.key || event.key === null) refreshPreference();
+  });
+  window.addEventListener('pageshow', refreshPreference);
+  updateStatus();
 </script>
 <style>.cookie-actions{display:flex;gap:1rem;flex-wrap:wrap;margin:1rem 0}.cookie-actions button{cursor:pointer}</style>
